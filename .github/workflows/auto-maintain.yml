@@ -1,0 +1,61 @@
+name: Weekly Maintenance
+
+on:
+  schedule:
+    - cron: '30 4 * * 1,5' # 10:00 AM IST (Mon & Fri)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  maintain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install and safely update dependencies
+        run: |
+          npm ci
+          npm update
+          npm audit fix || true
+
+      - name: Check for changes
+        id: diff
+        run: |
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify lint and build before merging
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Create and merge PR
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="chore/deps-$(date +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add package.json package-lock.json
+          git commit -m "chore(deps): routine dependency and security updates"
+          git push origin "$BRANCH"
+          PR_URL=$(gh pr create \
+            --title "chore(deps): routine dependency updates ($(date +%Y-%m-%d))" \
+            --body "Automated non-breaking dependency and security patch updates. Lint and build passed.")
+          gh pr merge "$PR_URL" --squash --delete-branch
