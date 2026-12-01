@@ -1,9 +1,12 @@
 replicaCount: 2
 
 image:
+  # Placeholder - override with --set image.repository=<your ECR URL>
   repository: <AWS_ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/wildfire-tracker
   pullPolicy: IfNotPresent
-  tag: "latest"
+  # Intentionally empty: always deploy a specific, immutable tag (build number
+  # or commit SHA) with --set image.tag=<tag>. The chart fails without one.
+  tag: ""
 
 service:
   type: ClusterIP
