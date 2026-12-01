@@ -170,13 +170,15 @@ ECR_URL=$(cd terraform && terraform output -raw ecr_repository_url)
 aws ecr get-login-password --region us-east-1 \
   | docker login --username AWS --password-stdin $ECR_URL
 
-docker tag wildfire-tracker:latest $ECR_URL:latest
-docker push $ECR_URL:latest
+# Tag with the commit SHA so every deploy uses a specific, traceable image
+TAG=$(git rev-parse --short HEAD)
+docker tag wildfire-tracker:latest $ECR_URL:$TAG
+docker push $ECR_URL:$TAG
 
 # Deploy with Helm
 helm upgrade --install wildfire-tracker ./helm \
   --set image.repository=$ECR_URL \
-  --set image.tag=latest \
+  --set image.tag=$TAG \
   --wait
 ```
 
