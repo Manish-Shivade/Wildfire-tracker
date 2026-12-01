@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { fetchWildfires } from './api';
+import { fetchWildfires, EVENT_LIMIT } from './api';
 
 describe('fetchWildfires', () => {
   afterEach(() => {
@@ -28,7 +28,20 @@ describe('fetchWildfires', () => {
     );
     expect(calledUrl.searchParams.get('category')).toBe('wildfires');
     expect(calledUrl.searchParams.get('status')).toBe('open');
-    expect(calledUrl.searchParams.get('limit')).toBe('50');
+    expect(calledUrl.searchParams.get('limit')).toBe(String(EVENT_LIMIT));
+  });
+
+  it('passes the abort signal through to fetch', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ events: [] }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const controller = new AbortController();
+    await fetchWildfires('open', controller.signal);
+
+    expect(fetchMock.mock.calls[0][1]).toEqual({ signal: controller.signal });
   });
 
   it('returns parsed JSON on success', async () => {
