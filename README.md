@@ -5,19 +5,7 @@ A real-time wildfire monitoring application built with React and the NASA EONET 
 ---
 
 ## Screenshots
-<img width="2495" height="959" alt="image" src="https://github.com/user-attachments/assets/034e1b1d-5477-4be6-9a30-5d98003be150" />
-
-
-> Add screenshots of the running app here, e.g.:
-> `docs/screenshot-map.png` — map view with clustered fire markers
-> `docs/screenshot-sidebar.png` — sidebar with search/filter and event list
->
-> ```markdown
-> ![Map view](docs/screenshot-map.png)
-> ![Sidebar filter](docs/screenshot-sidebar.png)
-> ```
->
-> Run `npm run dev`, open `http://localhost:3000`, and capture a couple of views once there's live event data on the map.
+<img width="2495" height="959" alt="Screenshot of the Wildfire Tracker app" src="https://github.com/user-attachments/assets/034e1b1d-5477-4be6-9a30-5d98003be150" />
 
 ---
 
@@ -34,11 +22,15 @@ wildfire-tracker/
 ├── src/                         # React application source
 │   ├── App.tsx                  # Root component (layout)
 │   ├── components/
-│   │   ├── Header.tsx           # Status filter bar
-│   │   ├── Map.tsx              # Leaflet map with fire markers
-│   │   └── EventCard.tsx        # Sidebar event list cards
+│   │   ├── Header.tsx           # Status filter, search and auto-refresh bar
+│   │   ├── Map.tsx              # Leaflet map with clustered fire markers
+│   │   ├── EventCard.tsx        # Sidebar event list cards
+│   │   └── ErrorBoundary.tsx    # Keeps a map crash from taking down the page
 │   ├── types/index.ts           # TypeScript types (EONET API)
-│   └── utils/api.ts             # NASA EONET API client
+│   └── utils/
+│       ├── api.ts               # NASA EONET API client
+│       └── geo.ts               # Turns point/polygon geometry into a map position
+│                                # (each component and util has a matching *.test.ts[x])
 ├── Dockerfile                   # Multi-stage build (Node → Nginx)
 ├── nginx.conf                   # SPA routing + /health endpoint
 ├── helm/                        # Helm chart
@@ -59,6 +51,10 @@ wildfire-tracker/
 │   └── bootstrap/                # One-time S3 state bucket + DynamoDB lock table
 ├── docs/
 │   └── architecture.svg         # Architecture diagram
+├── .github/
+│   ├── workflows/ci.yml         # Lint, test, build on every PR and push to main
+│   ├── workflows/auto-maintain.yml  # Weekly dependency update PR
+│   └── dependabot.yml
 ├── monitoring/
 │   ├── prometheus-values.yaml   # kube-prometheus-stack values
 │   └── alerts.yaml              # PrometheusRule alert definitions
@@ -91,6 +87,9 @@ npm run dev
 
 # Lint
 npm run lint
+
+# Run tests
+npm test
 
 # Build for production
 npm run build
