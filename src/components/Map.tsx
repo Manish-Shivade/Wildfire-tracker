@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import L from 'leaflet';
 import type { WildfireEvent } from '../types';
+import { getLatLng } from '../utils/geo';
 import 'leaflet/dist/leaflet.css';
 import 'react-leaflet-cluster/dist/assets/MarkerCluster.css';
 import 'react-leaflet-cluster/dist/assets/MarkerCluster.Default.css';
@@ -35,11 +36,8 @@ function FlyTo({ events, selectedId }: FlyToProps) {
     if (!selectedId) return;
     const event = events.find((e) => e.id === selectedId);
     if (!event?.geometry?.length) return;
-    const g = event.geometry[event.geometry.length - 1];
-    if (g.type === 'Point') {
-      const [lng, lat] = g.coordinates as number[];
-      map.flyTo([lat, lng], 6, { duration: 1 });
-    }
+    const position = getLatLng(event.geometry[event.geometry.length - 1]);
+    if (position) map.flyTo(position, 6, { duration: 1 });
   }, [selectedId, events, map]);
 
   return null;
@@ -67,12 +65,12 @@ export default function Map({ events, selectedId, onSelect }: MapProps) {
       <MarkerClusterGroup chunkedLoading maxClusterRadius={50} spiderfyOnMaxZoom>
         {events.map((event) => {
           const g = event.geometry[event.geometry.length - 1];
-          if (!g || g.type !== 'Point') return null;
-          const [lng, lat] = g.coordinates as number[];
+          const position = g && getLatLng(g);
+          if (!position) return null;
           return (
             <Marker
               key={event.id}
-              position={[lat, lng]}
+              position={position}
               icon={fireIcon}
               eventHandlers={{ click: () => onSelect(event.id) }}
             >
