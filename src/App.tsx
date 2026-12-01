@@ -3,7 +3,7 @@ import Header from './components/Header';
 import Map from './components/Map';
 import EventCard from './components/EventCard';
 import ErrorBoundary from './components/ErrorBoundary';
-import { fetchWildfires } from './utils/api';
+import { fetchWildfires, EVENT_LIMIT } from './utils/api';
 import type { WildfireEvent } from './types';
 
 const AUTO_REFRESH_INTERVAL_MS = 60_000;
@@ -68,6 +68,9 @@ export default function App() {
     return events.filter((event) => event.title.toLowerCase().includes(q));
   }, [events, search]);
 
+  // If we got exactly the limit, there are probably more events we didn't fetch.
+  const limitReached = events.length >= EVENT_LIMIT;
+
   return (
     <div className="flex flex-col h-screen bg-gray-100">
       <Header
@@ -87,6 +90,11 @@ export default function App() {
             <h2 className="text-sm font-semibold text-gray-600 uppercase tracking-wide">
               Events ({filteredEvents.length})
             </h2>
+            {limitReached && (
+              <p className="mt-1 text-xs text-gray-500">
+                Showing the {EVENT_LIMIT} most recent events. There may be more.
+              </p>
+            )}
           </div>
           <div className="flex-1 overflow-y-auto p-2 space-y-2">
             {loading && (
