@@ -71,6 +71,10 @@ resource "aws_eks_node_group" "main" {
   subnet_ids      = aws_subnet.private[*].id
   instance_types  = [var.node_instance_type]
 
+  # Amazon Linux 2 images are not available for newer Kubernetes versions,
+  # so pin Amazon Linux 2023 explicitly (x86_64 matches the t3 instance family).
+  ami_type = "AL2023_x86_64_STANDARD"
+
   scaling_config {
     desired_size = var.node_desired_capacity
     min_size     = var.node_min_capacity
