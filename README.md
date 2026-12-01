@@ -71,7 +71,7 @@ wildfire-tracker/
 | Docker | 24+ |
 | Terraform | 1.5+ |
 | AWS CLI | 2+ |
-| kubectl | 1.29+ |
+| kubectl | 1.34+ |
 | Helm | 3.12+ |
 
 ---
@@ -135,7 +135,7 @@ $(terraform output -raw configure_kubectl)
 **Resources created:**
 - VPC with public + private subnets across 2 AZs
 - Internet Gateway + NAT Gateways
-- EKS cluster (Kubernetes 1.29)
+- EKS cluster (Kubernetes 1.35)
 - Managed Node Group (`t3.medium`, 2–4 nodes)
 - ECR repository with lifecycle policy (keep last 10 images)
 
