@@ -33,6 +33,7 @@ wildfire-tracker/
 │                                # (each component and util has a matching *.test.ts[x])
 ├── Dockerfile                   # Multi-stage build (Node → Nginx)
 ├── nginx.conf                   # SPA routing + /health endpoint
+├── security-headers.conf        # CSP and other security headers (included by nginx.conf)
 ├── helm/                        # Helm chart
 │   ├── Chart.yaml
 │   ├── values.yaml

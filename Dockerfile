@@ -14,6 +14,7 @@ FROM nginxinc/nginx-unprivileged:1.30-alpine AS production
 
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY security-headers.conf /etc/nginx/snippets/security-headers.conf
 
 # nginx-unprivileged already runs as the non-root "nginx" user and
 # listens on high ports by default; we pin to 8080 explicitly via nginx.conf.
