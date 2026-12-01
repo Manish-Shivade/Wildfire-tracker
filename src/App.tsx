@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Header from './components/Header';
 import Map from './components/Map';
 import EventCard from './components/EventCard';
@@ -18,25 +18,39 @@ export default function App() {
   const [autoRefresh, setAutoRefresh] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
+  // Holds the controller for the request currently in flight, so a newer
+  // request (or unmounting) can cancel it.
+  const abortRef = useRef<AbortController | null>(null);
+
   const loadEvents = useCallback(
     async (isBackgroundRefresh = false) => {
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+
       if (!isBackgroundRefresh) {
         setLoading(true);
         setError(null);
       }
       try {
-        const data = await fetchWildfires(status);
+        const data = await fetchWildfires(status, controller.signal);
         setEvents(data.events);
         setLastUpdated(new Date());
         if (isBackgroundRefresh) setError(null);
       } catch (err) {
+        // A cancelled request is expected, not an error - a newer one replaced it.
+        if (controller.signal.aborted) return;
         setError(err instanceof Error ? err.message : 'Failed to load wildfire data');
       } finally {
-        setLoading(false);
+        // Only the latest request may clear the loading state.
+        if (!controller.signal.aborted) setLoading(false);
       }
     },
     [status]
   );
+
+  // Cancel any in-flight request when the component unmounts.
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   useEffect(() => {
     loadEvents();

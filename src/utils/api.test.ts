@@ -31,6 +31,19 @@ describe('fetchWildfires', () => {
     expect(calledUrl.searchParams.get('limit')).toBe('50');
   });
 
+  it('passes the abort signal through to fetch', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ events: [] }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const controller = new AbortController();
+    await fetchWildfires('open', controller.signal);
+
+    expect(fetchMock.mock.calls[0][1]).toEqual({ signal: controller.signal });
+  });
+
   it('returns parsed JSON on success', async () => {
     const mockResponse = {
       title: 'EONET Events',
